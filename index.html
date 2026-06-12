@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>投后复盘辅助工具</title>
+
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --good-bg: #dcfce7;
+      --good-text: #166534;
+      --neutral-bg: #e0f2fe;
+      --neutral-text: #075985;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "FangSong", "仿宋", "STFangsong", serif;
+    }
+
+    .page {
+      max-width: 1180px;
+      margin: 36px auto;
+      padding: 28px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #172554, #1d4ed8);
+      color: white;
+      padding: 36px;
+      border-radius: 20px;
+      margin-bottom: 26px;
+      box-shadow: 0 10px 26px rgba(30, 58, 138, 0.25);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "SimHei", "黑体", sans-serif;
+      font-size: 34px;
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      margin-top: 12px;
+      font-size: 16px;
+      opacity: 0.92;
+      line-height: 1.7;
+    }
+
+    .top-note {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 16px 18px;
+      border-radius: 14px;
+      margin-bottom: 22px;
+      line-height: 1.8;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 26px;
+      border-radius: 18px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.055);
+      border: 1px solid #f3f4f6;
+    }
+
+    .section-title {
+      font-family: "SimHei", "黑体", sans-serif;
+      font-size: 22px;
+      margin-bottom: 18px;
+      color: #111827;
+      border-left: 6px solid var(--primary-light);
+      padding-left: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px 24px;
+    }
+
+    .grid-three {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 18px 24px;
+    }
+
+    label {
+      display: block;
+      font-family: "SimHei", "黑体", sans-serif;
+      font-size: 15px;
+      margin-bottom: 7px;
+      color: #374151;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: "FangSong", "仿宋", "STFangsong", serif;
+      background: white;
+    }
+
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+      line-height: 1.7;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .hint {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 8px 0 16px;
+      line-height: 1.7;
+    }
+
+    .small-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      font-size: 17px;
+      font-family: "SimHei", "黑体", sans-serif;
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+
+    .btn-primary {
+      background: var(--primary-light);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-secondary {
+      background: #e0e7ff;
+      color: #1e3a8a;
+    }
+
+    .btn-secondary:hover {
+      background: #c7d2fe;
+    }
+
+    .btn-copy {
+      margin-top: 18px;
+      background: #111827;
+      color: white;
+    }
+
+    .btn-copy:hover {
+      background: #374151;
+    }
+
+    .result-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      line-height: 1.95;
+      font-size: 16px;
+    }
+
+    .result-box h3 {
+      font-family: "SimHei", "黑体", sans-serif;
+      color: var(--primary);
+      margin-top: 22px;
+      margin-bottom: 10px;
+    }
+
+    .result-box h3:first-child {
+      margin-top: 0;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      margin: 4px 8px 4px 0;
+      font-family: "SimHei", "黑体", sans-serif;
+      font-size: 14px;
+    }
+
+    .tag-good {
+      background: var(--good-bg);
+      color: var(--good-text);
+    }
+
+    .tag-neutral {
+      background: var(--neutral-bg);
+      color: var(--neutral-text);
+    }
+
+    .tag-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .summary-card {
+      background: white;
+      border-left: 6px solid var(--primary-light);
+      padding: 16px 18px;
+      border-radius: 12px;
+      margin-top: 14px;
+      border-top: 1px solid #eef2ff;
+      border-right: 1px solid #eef2ff;
+      border-bottom: 1px solid #eef2ff;
+    }
+
+    .summary-card strong {
+      font-family: "SimHei", "黑体", sans-serif;
+      color: #111827;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      background: white;
+      font-size: 15px;
+    }
+
+    th {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-family: "SimHei", "黑体", sans-serif;
+    }
+
+    th, td {
+      border: 1px solid #dbeafe;
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    .report-text {
+      white-space: pre-wrap;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 14px;
+      line-height: 2;
+    }
+
+    .copy-status {
+      color: var(--good-text);
+      margin-top: 10px;
+      font-family: "SimHei", "黑体", sans-serif;
+      display: none;
+    }
+
+    .footer {
+      text-align: center;
+      color: #9ca3af;
+      font-size: 13px;
+      margin-top: 30px;
+      font-family: Arial, sans-serif;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 850px) {
+      .grid, .grid-three, .button-row {
+        grid-template-columns: 1fr;
+      }
+
+      .page {
+        margin: 18px auto;
+        padding: 14px;
+      }
+
+      h1 {
+        font-size: 27px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <div class="header">
+      <h1>投后复盘辅助工具</h1>
+      <div class="subtitle">
+        基于历史项目档案与本期变化确认，自动生成投后复盘文字、财务情况表、我司投资收益表与投后状态跟踪表，减少重复录入，提高报告更新效率。
+      </div>
+    </div>
+
+    <div class="top-note">
+      <strong>工具定位：</strong>本工具不以“重新填写所有数据”为目标，而是通过调取历史项目数据、确认本期变化、自动生成文字与表格，将投后复盘重点从重复录入转向口径核验、变化识别、风险判断和报告更新。
+    </div>
+
+    <div class="card">
+      <div class="section-title">一、项目选择与数据处理模式</div>
+
+      <div class="grid">
+        <div>
+          <label>选择已有项目档案</label>
+          <select id="projectSelect" onchange="loadProjectProfile()">
+            <option value="">请选择项目</option>
+            <option value="shanghai_new_energy">上海示例新能源科技有限公司</option>
+            <option value="hangzhou_semiconductor">杭州示例半导体科技有限公司</option>
+            <option value="shenzhen_manufacturing">深圳示例先进制造有限公司</option>
+          </select>
+          <div class="small-note">选择后将自动调取历史项目档案，减少基础信息重复录入。</div>
+        </div>
+
+        <div>
+          <label>数据处理模式</label>
+          <select id="dataMode" onchange="handleDataModeChange()">
+            <option value="full">完整录入 / 更新</option>
+            <option value="history">沿用历史数据，仅确认本期变化</option>
+            <option value="skip_finance">跳过财务录入，仅更新风险与退出进展</option>
+          </select>
+          <div class="small-note">适用于投资经理已熟悉项目、数据波动较小或本期暂无新增报表的情况。</div>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button class="btn-secondary" onclick="loadProjectProfile()">调取历史项目档案</button>
+        <button class="btn-secondary" onclick="resetAll()">清空当前页面</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">二、报告期与数据来源</div>
+
+      <div class="grid-three">
+        <div>
+          <label>报告期</label>
+          <select id="reportPeriod">
+            <option value="">请选择报告期</option>
+            <option value="2025年年度">2025年年度</option>
+            <option value="2026年第一季度">2026年第一季度</option>
+            <option value="2026年半年度">2026年半年度</option>
+            <option value="2026年第三季度">2026年第三季度</option>
+            <option value="2026年年度">2026年年度</option>
+          </select>
+        </div>
+
+        <div>
+          <label>报告截止日</label>
+          <input id="reportDate" placeholder="例如：2026年3月31日">
+        </div>
+
+        <div>
+          <label>主要数据来源</label>
+          <select id="dataSource">
+            <option value="">请选择数据来源</option>
+            <option value="审计报告">审计报告</option>
+            <option value="年度报告">年度报告</option>
+            <option value="季度财务报表">季度财务报表</option>
+            <option value="基金管理报告">基金管理报告</option>
+            <option value="项目公司提供资料">项目公司提供资料</option>
+            <option value="公开信息及内部资料">公开信息及内部资料</option>
+            <option value="沿用上期投后复盘口径">沿用上期投后复盘口径</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">三、项目基础信息与工商核验</div>
+
+      <div class="grid">
+        <div>
+          <label>项目公司名称</label>
+          <input id="projectName" placeholder="请输入项目公司名称">
+        </div>
+
+        <div>
+          <label>所属基金 / 投资主体</label>
+          <input id="fundName" placeholder="例如：某某股权投资基金">
+        </div>
+
+        <div>
+          <label>所属行业</label>
+          <input id="industry" placeholder="例如：新能源">
+        </div>
+
+        <div>
+          <label>项目阶段</label>
+          <select id="projectStage">
+            <option value="">请选择项目阶段</option>
+            <option value="持有期">持有期</option>
+            <option value="投后管理期">投后管理期</option>
+            <option value="退出期">退出期</option>
+            <option value="已部分退出">已部分退出</option>
+            <option value="已完成退出">已完成退出</option>
+          </select>
+        </div>
+
+        <div>
+          <label>投资时间</label>
+          <input id="investmentDate" placeholder="例如：2021年6月">
+        </div>
+
+        <div>
+          <label>持股比例</label>
+          <input id="shareholding" placeholder="例如：3.50%">
+        </div>
+
+        <div>
+          <label>注册地</label>
+          <input id="registeredPlace" placeholder="例如：上海市浦东新区">
+        </div>
+
+        <div>
+          <label>统一社会信用代码</label>
+          <input id="creditCode" placeholder="例如：91310000XXXXXXXXXX">
+        </div>
+
+        <div>
+          <label>成立时间</label>
+          <input id="establishDate" placeholder="例如：2017年5月">
+        </div>
+
+        <div>
+          <label>注册资本</label>
+          <input id="registeredCapital" placeholder="例如：5,000万元人民币">
+        </div>
+
+        <div>
+          <label>工商信息来源</label>
+          <select id="businessSource">
+            <option value="">请选择信息来源</option>
+            <option value="企业信用信息公示系统">企业信用信息公示系统</option>
+            <option value="企查查">企查查</option>
+            <option value="天眼查">天眼查</option>
+            <option value="项目公司提供资料">项目公司提供资料</option>
+            <option value="公开披露资料">公开披露资料</option>
+            <option value="历史项目档案">历史项目档案</option>
+          </select>
+        </div>
+
+        <div>
+          <label>工商核验状态</label>
+          <select id="businessCheckStatus">
+            <option value="">请选择核验状态</option>
+            <option value="已核验，信息基本一致">已核验，信息基本一致</option>
+            <option value="已核验，部分信息待确认">已核验，部分信息待确认</option>
+            <option value="暂未核验">暂未核验</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="financeCard" class="card">
+      <div class="section-title">四、财务情况</div>
+      <p class="hint">单位：亿元。若选择“沿用历史数据”或“跳过财务录入”，系统将优先使用历史项目档案中的财务数据。</p>
+
+      <div class="grid-three">
+        <div>
+          <label>2024年营业收入</label>
+          <input id="revenue2024" type="number" step="0.01" placeholder="例如：2.63">
+        </div>
+
+        <div>
+          <label>2025年营业收入</label>
+          <input id="revenue2025" type="number" step="0.01" placeholder="例如：2.68">
+        </div>
+
+        <div>
+          <label>2026年Q1营业收入</label>
+          <input id="revenueQ1" type="number" step="0.01" placeholder="例如：0.82">
+        </div>
+
+        <div>
+          <label>2024年净利润</label>
+          <input id="profit2024" type="number" step="0.01" placeholder="例如：0.10">
+        </div>
+
+        <div>
+          <label>2025年净利润</label>
+          <input id="profit2025" type="number" step="0.01" placeholder="例如：-0.01">
+        </div>
+
+        <div>
+          <label>2026年Q1净利润</label>
+          <input id="profitQ1" type="number" step="0.01" placeholder="例如：0.03">
+        </div>
+      </div>
+    </div>
+
+    <div id="investmentCard" class="card">
+      <div class="section-title">五、我司投资收益情况</div>
+      <p class="hint">单位：万元。系统将自动计算 DPI 与 TVPI，并生成投资收益情况表。</p>
+
+      <div class="grid">
+        <div>
+          <label>我司投资成本</label>
+          <input id="investmentCost" type="number" step="0.01" placeholder="例如：3000">
+        </div>
+
+        <div>
+          <label>累计分配金额</label>
+          <input id="distributedAmount" type="number" step="0.01" placeholder="例如：500">
+        </div>
+
+        <div>
+          <label>剩余持有价值</label>
+          <input id="remainingValue" type="number" step="0.01" placeholder="例如：2800">
+        </div>
+
+        <div>
+          <label>估值变化情况</label>
+          <select id="valuationChange">
+            <option value="">请选择估值变化</option>
+            <option value="估值基本稳定">估值基本稳定</option>
+            <option value="估值有所上升">估值有所上升</option>
+            <option value="估值有所下降">估值有所下降</option>
+            <option value="暂无最新估值数据">暂无最新估值数据</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">六、本期变化确认</div>
+      <p class="hint">该部分是本工具的核心：若项目基础数据变化较小，投资经理只需确认本期变化，无需重复录入全部数据。</p>
+
+      <div class="grid">
+        <div>
+          <label>本期财务数据处理</label>
+          <select id="financeUpdateStatus">
+            <option value="本期已更新财务数据">本期已更新财务数据</option>
+            <option value="本期沿用上期财务数据">本期沿用上期财务数据</option>
+            <option value="本期暂未获取最新财务数据">本期暂未获取最新财务数据</option>
+          </select>
+        </div>
+
+        <div>
+          <label>本期主要变化</label>
+          <select id="periodChange">
+            <option value="">请选择本期变化</option>
+            <option value="本期无重大变化">本期无重大变化</option>
+            <option value="本期新增分配">本期新增分配</option>
+            <option value="本期新增退出进展">本期新增退出进展</option>
+            <option value="本期估值发生调整">本期估值发生调整</option>
+            <option value="本期经营情况出现波动">本期经营情况出现波动</option>
+            <option value="本期信息待进一步补充">本期信息待进一步补充</option>
+          </select>
+        </div>
+
+        <div>
+          <label>是否存在重大事项</label>
+          <select id="majorEvent">
+            <option value="">请选择</option>
+            <option value="暂未发现重大事项">暂未发现重大事项</option>
+            <option value="存在经营波动">存在经营波动</option>
+            <option value="存在诉讼或合规事项">存在诉讼或合规事项</option>
+            <option value="存在融资或现金流压力">存在融资或现金流压力</option>
+            <option value="信息披露待补充">信息披露待补充</option>
+          </select>
+        </div>
+
+        <div>
+          <label>是否需要更新报告文字</label>
+          <select id="textUpdateNeed">
+            <option value="需根据本期变化更新">需根据本期变化更新</option>
+            <option value="整体沿用上期表述，仅更新报告期">整体沿用上期表述，仅更新报告期</option>
+            <option value="需重点补充风险和退出进展">需重点补充风险和退出进展</option>
+          </select>
+        </div>
+      </div>
+
+      <label style="margin-top:18px;">本期补充说明</label>
+      <textarea id="extraNote" placeholder="例如：本期公司经营整体稳定，暂无重大风险事项；或需关注后续融资、退出安排、经营现金流等。"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="section-title">七、风险情况与退出进展</div>
+
+      <div class="grid">
+        <div>
+          <label>风险等级</label>
+          <select id="riskLevel">
+            <option value="">请选择风险等级</option>
+            <option value="正常">正常</option>
+            <option value="关注">关注</option>
+            <option value="风险">风险</option>
+            <option value="重大风险">重大风险</option>
+          </select>
+        </div>
+
+        <div>
+          <label>退出进展</label>
+          <select id="exitProgress">
+            <option value="">请选择退出进展</option>
+            <option value="未进入退出期">未进入退出期</option>
+            <option value="已进入退出期，暂无明确退出进展">已进入退出期，暂无明确退出进展</option>
+            <option value="拟推动股权转让">拟推动股权转让</option>
+            <option value="拟IPO退出">拟IPO退出</option>
+            <option value="拟并购退出">拟并购退出</option>
+            <option value="已部分退出">已部分退出</option>
+            <option value="已完成退出">已完成退出</option>
+          </select>
+        </div>
+      </div>
+
+      <label style="margin-top:18px;">退出障碍 / 后续关注</label>
+      <textarea id="exitObstacle" placeholder="例如：需关注退出路径、潜在受让方、IPO进度、估值接受度及项目公司经营改善情况。"></textarea>
+
+      <button class="btn-primary" onclick="generateAnalysis()">生成投后复盘分析</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title">八、自动分析结果</div>
+      <div id="result" class="result-box">
+        请先选择项目档案或录入数据，并点击“生成投后复盘分析”。
+      </div>
+    </div>
+
+    <div class="footer">
+      Demo by Bella Xu｜Post-Investment Review Assistant
+    </div>
+
+  </div>
+
+  <script>
+    let latestPlainReport = "";
+
+    const projectDatabase = {
+      shanghai_new_energy: {
+        projectName: "上海示例新能源科技有限公司",
+        fundName: "某某股权投资基金",
+        industry: "新能源",
+        projectStage: "退出期",
+        investmentDate: "2021年6月",
+        shareholding: "3.50%",
+        registeredPlace: "上海市浦东新区",
+        creditCode: "91310000XXXXXXXXXX",
+        establishDate: "2017年5月",
+        registeredCapital: "5,000万元人民币",
+        businessSource: "历史项目档案",
+        businessCheckStatus: "已核验，信息基本一致",
+        revenue2024: 2.63,
+        revenue2025: 2.68,
+        revenueQ1: 0.82,
+        profit2024: 0.10,
+        profit2025: -0.01,
+        profitQ1: 0.03,
+        investmentCost: 3000,
+        distributedAmount: 500,
+        remainingValue: 2800,
+        valuationChange: "估值基本稳定",
+        riskLevel: "正常",
+        exitProgress: "已进入退出期，暂无明确退出进展"
+      },
+      hangzhou_semiconductor: {
+        projectName: "杭州示例半导体科技有限公司",
+        fundName: "某某产业投资基金",
+        industry: "半导体",
+        projectStage: "投后管理期",
+        investmentDate: "2022年9月",
+        shareholding: "2.80%",
+        registeredPlace: "浙江省杭州市",
+        creditCode: "91330100XXXXXXXXXX",
+        establishDate: "2018年9月",
+        registeredCapital: "8,000万元人民币",
+        businessSource: "历史项目档案",
+        businessCheckStatus: "已核验，信息基本一致",
+        revenue2024: 5.20,
+        revenue2025: 6.10,
+        revenueQ1: 1.45,
+        profit2024: 0.32,
+        profit2025: 0.41,
+        profitQ1: 0.08,
+        investmentCost: 4000,
+        distributedAmount: 0,
+        remainingValue: 5200,
+        valuationChange: "估值有所上升",
+        riskLevel: "正常",
+        exitProgress: "未进入退出期"
+      },
+      shenzhen_manufacturing: {
+        projectName: "深圳示例先进制造有限公司",
+        fundName: "某某先进制造基金",
+        industry: "先进制造",
+        projectStage: "退出期",
+        investmentDate: "2020年12月",
+        shareholding: "4.20%",
+        registeredPlace: "广东省深圳市",
+        creditCode: "91440300XXXXXXXXXX",
+        establishDate: "2016年3月",
+        registeredCapital: "10,000万元人民币",
+        businessSource: "历史项目档案",
+        businessCheckStatus: "已核验，部分信息待确认",
+        revenue2024: 8.50,
+        revenue2025: 8.10,
+        revenueQ1: "",
+        profit2024: 0.55,
+        profit2025: 0.22,
+        profitQ1: "",
+        investmentCost: 5000,
+        distributedAmount: 1200,
+        remainingValue: 3600,
+        valuationChange: "估值有所下降",
+        riskLevel: "关注",
+        exitProgress: "拟推动股权转让"
+      }
+    };
+
+    function getValue(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function setValue(id, value) {
+      document.getElementById(id).value = value;
+    }
+
+    function getNumber(id) {
+      return parseFloat(document.getElementById(id).value);
+    }
+
+    function formatNumber(num) {
+      if (num === "" || isNaN(num)) {
+        return "暂无";
+      }
+      return Number(num).toFixed(2);
+    }
+
+    function addUnique(arr, value) {
+      if (value && !arr.includes(value)) {
+        arr.push(value);
+      }
+    }
+
+    function createTags(items, type) {
+      if (!items || items.length === 0) {
+        if (type === "good") {
+          return `<span class="tag tag-good">暂无明显异常</span>`;
+        }
+        return `<span class="tag tag-neutral">暂无</span>`;
+      }
+
+      return items.map(item => {
+        let cls = "tag";
+        if (type === "good") cls = "tag tag-good";
+        if (type === "neutral") cls = "tag tag-neutral";
+        if (type === "warn") cls = "tag tag-warn";
+        return `<span class="${cls}">${item}</span>`;
+      }).join("");
+    }
+
+    function loadProjectProfile() {
+      const key = getValue("projectSelect");
+
+      if (!key || !projectDatabase[key]) {
+        alert("请先选择一个已有项目档案。");
+        return;
+      }
+
+      const p = projectDatabase[key];
+
+      Object.keys(p).forEach(field => {
+        if (document.getElementById(field)) {
+          setValue(field, p[field]);
+        }
+      });
+
+      setValue("businessSource", p.businessSource);
+      setValue("businessCheckStatus", p.businessCheckStatus);
+      setValue("valuationChange", p.valuationChange);
+      setValue("riskLevel", p.riskLevel);
+      setValue("exitProgress", p.exitProgress);
+
+      if (!getValue("reportPeriod")) setValue("reportPeriod", "2026年第一季度");
+      if (!getValue("reportDate")) setValue("reportDate", "2026年3月31日");
+      if (!getValue("dataSource")) setValue("dataSource", "沿用上期投后复盘口径");
+      if (!getValue("periodChange")) setValue("periodChange", "本期无重大变化");
+      if (!getValue("majorEvent")) setValue("majorEvent", "暂未发现重大事项");
+      if (!getValue("extraNote")) setValue("extraNote", "本期项目整体情况较上期无重大变化，后续持续关注项目公司经营表现、估值变化及退出进展。");
+      if (!getValue("exitObstacle")) setValue("exitObstacle", "后续持续关注退出路径、潜在受让方及项目公司经营改善情况。");
+
+      alert("已调取历史项目档案。");
+    }
+
+    function handleDataModeChange() {
+      const mode = getValue("dataMode");
+      const financeCard = document.getElementById("financeCard");
+      const investmentCard = document.getElementById("investmentCard");
+
+      if (mode === "history") {
+        financeCard.classList.remove("hidden");
+        investmentCard.classList.remove("hidden");
+        setValue("financeUpdateStatus", "本期沿用上期财务数据");
+        setValue("dataSource", "沿用上期投后复盘口径");
+      }
+
+      if (mode === "skip_finance") {
+        financeCard.classList.add("hidden");
+        investmentCard.classList.remove("hidden");
+        setValue("financeUpdateStatus", "本期暂未获取最新财务数据");
+        setValue("dataSource", "沿用上期投后复盘口径");
+      }
+
+      if (mode === "full") {
+        financeCard.classList.remove("hidden");
+        investmentCard.classList.remove("hidden");
+        setValue("financeUpdateStatus", "本期已更新财务数据");
+      }
+    }
+
+    function resetAll() {
+      const inputs = document.querySelectorAll("input, select, textarea");
+      inputs.forEach(item => {
+        item.value = "";
+      });
+      document.getElementById("dataMode").value = "full";
+      document.getElementById("financeCard").classList.remove("hidden");
+      document.getElementById("investmentCard").classList.remove("hidden");
+      document.getElementById("result").innerHTML = "请先选择项目档案或录入数据，并点击“生成投后复盘分析”。";
+      latestPlainReport = "";
+    }
+
+    function buildFinanceTable(revenue2024, revenue2025, revenueQ1, profit2024, profit2025, profitQ1) {
+      return `
+        <table>
+          <thead>
+            <tr>
+              <th>项目</th>
+              <th>2024年</th>
+              <th>2025年</th>
+              <th>2026年Q1</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>营业收入（亿元）</td>
+              <td>${formatNumber(revenue2024)}</td>
+              <td>${formatNumber(revenue2025)}</td>
+              <td>${formatNumber(revenueQ1)}</td>
+            </tr>
+            <tr>
+              <td>净利润（亿元）</td>
+              <td>${formatNumber(profit2024)}</td>
+              <td>${formatNumber(profit2025)}</td>
+              <td>${formatNumber(profitQ1)}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    function buildInvestmentTable(investmentCost, distributedAmount, remainingValue, dpi, tvpi, valuationChange) {
+      return `
+        <table>
+          <thead>
+            <tr>
+              <th>项目</th>
+              <th>金额 / 倍数</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>我司投资成本（万元）</td>
+              <td>${formatNumber(investmentCost)}</td>
+            </tr>
+            <tr>
+              <td>累计分配金额（万元）</td>
+              <td>${formatNumber(distributedAmount)}</td>
+            </tr>
+            <tr>
+              <td>剩余持有价值（万元）</td>
+              <td>${formatNumber(remainingValue)}</td>
+            </tr>
+            <tr>
+              <td>DPI</td>
+              <td>${dpi === null ? "暂无" : dpi.toFixed(2)}</td>
+            </tr>
+            <tr>
+              <td>TVPI</td>
+              <td>${tvpi === null ? "暂无" : tvpi.toFixed(2)}</td>
+            </tr>
+            <tr>
+              <td>估值变化情况</td>
+              <td>${valuationChange || "暂无"}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    function buildStatusTable(riskLevel, exitProgress, periodChange, majorEvent, missingItems) {
+      return `
+        <table>
+          <thead>
+            <tr>
+              <th>模块</th>
+              <th>当前状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>风险等级</td>
+              <td>${riskLevel || "暂无"}</td>
+            </tr>
+            <tr>
+              <td>退出进展</td>
+              <td>${exitProgress || "暂无"}</td>
+            </tr>
+            <tr>
+              <td>本期变化</td>
+              <td>${periodChange || "暂无"}</td>
+            </tr>
+            <tr>
+              <td>重大事项</td>
+              <td>${majorEvent || "暂无"}</td>
+            </tr>
+            <tr>
+              <td>待补充资料</td>
+              <td>${missingItems.length > 0 ? missingItems.join("、") : "暂无明显待补充资料"}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    function generateAnalysis() {
+      const dataMode = getValue("dataMode");
+      const financeUpdateStatus = getValue("financeUpdateStatus");
+      const textUpdateNeed = getValue("textUpdateNeed");
+
+      const reportPeriod = getValue("reportPeriod") || "未填写";
+      const reportDate = getValue("reportDate") || "未填写";
+      const dataSource = getValue("dataSource") || "未填写";
+
+      const projectName = getValue("projectName") || "该项目公司";
+      const fundName = getValue("fundName") || "相关基金";
+      const industry = getValue("industry") || "未填写";
+      const projectStage = getValue("projectStage") || "未填写";
+      const investmentDate = getValue("investmentDate") || "未填写";
+      const shareholding = getValue("shareholding") || "未填写";
+
+      const registeredPlace = getValue("registeredPlace") || "未填写";
+      const creditCode = getValue("creditCode") || "未填写";
+      const establishDate = getValue("establishDate") || "未填写";
+      const registeredCapital = getValue("registeredCapital") || "未填写";
+      const businessSource = getValue("businessSource") || "未填写";
+      const businessCheckStatus = getValue("businessCheckStatus") || "未填写";
+
+      const revenue2024 = getNumber("revenue2024");
+      const revenue2025 = getNumber("revenue2025");
+      const revenueQ1 = getNumber("revenueQ1");
+      const profit2024 = getNumber("profit2024");
+      const profit2025 = getNumber("profit2025");
+      const profitQ1 = getNumber("profitQ1");
+
+      const investmentCost = getNumber("investmentCost");
+      const distributedAmount = getNumber("distributedAmount");
+      const remainingValue = getNumber("remainingValue");
+      const valuationChange = getValue("valuationChange") || "未填写";
+
+      const periodChange = getValue("periodChange") || "未填写";
+      const majorEvent = getValue("majorEvent") || "未填写";
+      const extraNote = getValue("extraNote") || "暂无补充说明。";
+
+      const riskLevel = getValue("riskLevel") || "未填写";
+      const exitProgress = getValue("exitProgress") || "未填写";
+      const exitObstacle = getValue("exitObstacle") || "暂无补充说明。";
+
+      let risks = [];
+      let highlights = [];
+      let suggestions = [];
+      let missingItems = [];
+      let projectStatus = [];
+
+      if (reportPeriod === "未填写") addUnique(missingItems, "报告期");
+      if (reportDate === "未填写") addUnique(missingItems, "报告截止日");
+      if (dataSource === "未填写") addUnique(missingItems, "主要数据来源");
+
+      if (projectName === "该项目公司") addUnique(missingItems, "项目公司名称");
+      if (fundName === "相关基金") addUnique(missingItems, "所属基金/投资主体");
+      if (industry === "未填写") addUnique(missingItems, "所属行业");
+      if (projectStage === "未填写") addUnique(missingItems, "项目阶段");
+      if (investmentDate === "未填写") addUnique(missingItems, "投资时间");
+      if (shareholding === "未填写") addUnique(missingItems, "持股比例");
+
+      if (registeredPlace === "未填写") addUnique(missingItems, "注册地");
+      if (creditCode === "未填写") addUnique(missingItems, "统一社会信用代码");
+      if (businessCheckStatus === "未填写") addUnique(missingItems, "工商核验状态");
+
+      if (businessCheckStatus === "已核验，信息基本一致") {
+        addUnique(highlights, "工商基础信息已核验");
+      }
+
+      if (businessCheckStatus === "已核验，部分信息待确认") {
+        addUnique(risks, "工商信息部分待确认");
+        addUnique(suggestions, "进一步核对工商信息与项目资料一致性");
+      }
+
+      let revenueGrowthText = "";
+      let revenueGrowth = null;
+
+      if (dataMode === "skip_finance") {
+        revenueGrowthText = "本期暂未获取最新财务数据，财务情况沿用上期投后复盘口径，后续待项目公司补充最新报表后更新。";
+        addUnique(projectStatus, "财务数据沿用上期口径");
+        addUnique(suggestions, "待最新财务报表补充后更新财务情况");
+      } else if (financeUpdateStatus === "本期沿用上期财务数据") {
+        revenueGrowthText = "本期财务数据较上期无重大更新，当前财务情况沿用历史项目档案及上期投后复盘口径。";
+        addUnique(projectStatus, "沿用历史财务数据");
+      } else {
+        if (!isNaN(revenue2024) && !isNaN(revenue2025) && revenue2024 !== 0) {
+          revenueGrowth = ((revenue2025 - revenue2024) / revenue2024 * 100);
+
+          if (revenueGrowth > 0) {
+            revenueGrowthText = `2025年营业收入较2024年增长 ${revenueGrowth.toFixed(2)}%。`;
+            addUnique(highlights, "营业收入同比增长");
+          } else if (revenueGrowth < 0) {
+            revenueGrowthText = `2025年营业收入较2024年下降 ${Math.abs(revenueGrowth).toFixed(2)}%。`;
+            addUnique(risks, "营业收入同比下滑");
+            addUnique(projectStatus, "经营承压");
+            addUnique(suggestions, "关注收入规模变化及订单/客户稳定性");
+          } else {
+            revenueGrowthText = "2025年营业收入与2024年基本持平。";
+          }
+        } else {
+          revenueGrowthText = "因营业收入数据缺失，暂无法计算收入同比变化。";
+          addUnique(missingItems, "营业收入同比计算所需数据");
+        }
+      }
+
+      if (dataMode !== "skip_finance") {
+        if (isNaN(revenue2024)) addUnique(missingItems, "2024年营业收入");
+        if (isNaN(revenue2025)) addUnique(missingItems, "2025年营业收入");
+        if (isNaN(profit2024)) addUnique(missingItems, "2024年净利润");
+        if (isNaN(profit2025)) addUnique(missingItems, "2025年净利润");
+
+        if (!isNaN(profit2024) && !isNaN(profit2025)) {
+          if (profit2024 > 0 && profit2025 < 0) {
+            addUnique(risks, "净利润由盈转亏");
+            addUnique(projectStatus, "盈利能力承压");
+            addUnique(suggestions, "关注盈利能力及成本费用控制情况");
+          }
+
+          if (profit2025 < 0) {
+            addUnique(risks, "净利润为负");
+          }
+
+          if (profit2025 < profit2024) {
+            addUnique(risks, "盈利能力有所承压");
+          }
+
+          if (profit2025 > profit2024) {
+            addUnique(highlights, "净利润同比改善");
+            addUnique(projectStatus, "盈利表现改善");
+          }
+
+          if (revenueGrowth !== null && revenueGrowth > 0 && profit2025 < profit2024) {
+            addUnique(risks, "存在增收不增利情况");
+            addUnique(projectStatus, "增收不增利");
+            addUnique(suggestions, "关注毛利率、费用率及利润转化能力");
+          }
+        }
+
+        if (isNaN(revenueQ1) || isNaN(profitQ1)) {
+          addUnique(missingItems, "2026年Q1财务数据");
+        } else {
+          addUnique(highlights, "已补充最新季度数据");
+        }
+      }
+
+      let dpi = null;
+      let tvpi = null;
+      let dpiText = "因投资成本或累计分配金额缺失，暂无法计算DPI。";
+      let tvpiText = "因投资成本、累计分配金额或剩余持有价值缺失，暂无法计算TVPI。";
+
+      if (isNaN(investmentCost)) addUnique(missingItems, "我司投资成本");
+      if (isNaN(distributedAmount)) addUnique(missingItems, "累计分配金额");
+      if (isNaN(remainingValue)) addUnique(missingItems, "剩余持有价值");
+
+      if (!isNaN(investmentCost) && investmentCost !== 0 && !isNaN(distributedAmount)) {
+        dpi = distributedAmount / investmentCost;
+        dpiText = `截至报告期末，我司投资成本为 ${investmentCost.toFixed(2)} 万元，累计分配金额为 ${distributedAmount.toFixed(2)} 万元，DPI约为 ${dpi.toFixed(2)}。`;
+
+        if (dpi > 0) {
+          addUnique(highlights, "已有现金回收");
+        } else {
+          addUnique(risks, "尚未形成现金回收");
+          addUnique(suggestions, "关注后续分红或退出安排");
+        }
+      }
+
+      if (!isNaN(investmentCost) && investmentCost !== 0 && !isNaN(distributedAmount) && !isNaN(remainingValue)) {
+        tvpi = (distributedAmount + remainingValue) / investmentCost;
+        tvpiText = `考虑剩余持有价值 ${remainingValue.toFixed(2)} 万元后，TVPI约为 ${tvpi.toFixed(2)}。`;
+
+        if (tvpi < 1) {
+          addUnique(risks, "账面回收倍数低于投资成本");
+          addUnique(projectStatus, "估值或回收承压");
+          addUnique(suggestions, "关注估值变化及退出可实现性");
+        } else {
+          addUnique(highlights, "账面价值覆盖投资成本");
+        }
+      }
+
+      if (valuationChange === "估值有所下降") {
+        addUnique(risks, "估值有所下降");
+        addUnique(projectStatus, "估值承压");
+        addUnique(suggestions, "关注项目估值调整原因及后续恢复情况");
+      }
+
+      if (valuationChange === "暂无最新估值数据") {
+        addUnique(missingItems, "最新估值依据");
+      }
+
+      if (periodChange === "本期无重大变化") {
+        addUnique(highlights, "本期无重大变化");
+      }
+
+      if (periodChange === "本期新增分配") {
+        addUnique(highlights, "本期新增分配");
+      }
+
+      if (periodChange === "本期新增退出进展") {
+        addUnique(highlights, "本期新增退出进展");
+        addUnique(projectStatus, "退出推进中");
+      }
+
+      if (periodChange === "本期经营情况出现波动") {
+        addUnique(risks, "本期经营情况出现波动");
+        addUnique(projectStatus, "经营波动");
+      }
+
+      if (periodChange === "本期信息待进一步补充") {
+        addUnique(risks, "本期信息待进一步补充");
+        addUnique(projectStatus, "信息待补充");
+      }
+
+      if (majorEvent !== "暂未发现重大事项" && majorEvent !== "未填写") {
+        addUnique(risks, majorEvent);
+      }
+
+      if (riskLevel === "正常") {
+        addUnique(highlights, "风险等级正常");
+      }
+
+      if (riskLevel === "关注" || riskLevel === "风险" || riskLevel === "重大风险") {
+        addUnique(risks, `风险等级为${riskLevel}`);
+        addUnique(suggestions, "持续跟踪风险事项变化并更新投后管理记录");
+      }
+
+      if (exitProgress === "已进入退出期，暂无明确退出进展") {
+        addUnique(risks, "退出进度待持续跟踪");
+        addUnique(projectStatus, "退出进展待跟踪");
+        addUnique(suggestions, "关注退出路径、潜在受让方及时间安排");
+      }
+
+      if (exitProgress === "拟推动股权转让" || exitProgress === "拟IPO退出" || exitProgress === "拟并购退出") {
+        addUnique(highlights, "已有初步退出方向");
+        addUnique(projectStatus, "退出推进中");
+      }
+
+      if (exitProgress === "已部分退出" || exitProgress === "已完成退出") {
+        addUnique(highlights, exitProgress);
+        addUnique(projectStatus, "已产生退出成果");
+      }
+
+      if (textUpdateNeed === "整体沿用上期表述，仅更新报告期") {
+        addUnique(projectStatus, "报告文字可沿用上期表述");
+      }
+
+      if (projectStatus.length === 0) {
+        addUnique(projectStatus, "常规投后跟踪");
+      }
+
+      const q1Text = (!isNaN(revenueQ1) && !isNaN(profitQ1))
+        ? `2026年一季度，公司实现营业收入 ${formatNumber(revenueQ1)} 亿元，实现净利润 ${formatNumber(profitQ1)} 亿元。`
+        : `2026年一季度相关财务数据暂未完整披露。`;
+
+      const baseInfoReport =
+`截至${reportDate}，${projectName}由${fundName}参与投资，所属行业为${industry}，投资时间为${investmentDate}，当前持股比例为${shareholding}，项目阶段为${projectStage}。工商信息核验方面，公司注册地为${registeredPlace}，统一社会信用代码为${creditCode}，成立时间为${establishDate}，注册资本为${registeredCapital}；相关信息来源为${businessSource}，核验状态为“${businessCheckStatus}”。`;
+
+      let financeReport = "";
+
+      if (dataMode === "skip_finance") {
+        financeReport =
+`财务情况方面，本期暂未获取项目公司最新财务数据，财务情况沿用上期投后复盘口径。后续待项目公司补充最新财务报表后，将进一步更新营业收入、净利润及相关经营变化情况。`;
+      } else if (financeUpdateStatus === "本期沿用上期财务数据") {
+        financeReport =
+`财务情况方面，考虑到项目公司本期经营数据较上期未发生重大变化，本次复盘沿用历史项目档案及上期投后复盘口径。项目公司2025年实现营业收入 ${formatNumber(revenue2025)} 亿元，实现净利润 ${formatNumber(profit2025)} 亿元。${q1Text}${revenueGrowthText}`;
+      } else {
+        financeReport =
+`财务情况方面，项目公司2025年实现营业收入 ${formatNumber(revenue2025)} 亿元，实现净利润 ${formatNumber(profit2025)} 亿元。${revenueGrowthText}${q1Text}`;
+      }
+
+      const investmentReport =
+`我司投资收益方面，${dpiText}${tvpiText}当前估值变化情况为“${valuationChange}”。整体来看，项目投资收益情况需结合后续分配、估值变化及退出进展持续跟踪。`;
+
+      const changeReport =
+`本期变化及重大事项方面，项目本期主要变化为“${periodChange}”，重大事项情况为“${majorEvent}”。${extraNote}`;
+
+      let riskReport =
+`风险情况方面，截至报告期末，项目风险等级为“${riskLevel}”。退出进展方面，当前状态为“${exitProgress}”。${exitObstacle}`;
+
+      if (risks.length > 0) {
+        riskReport += `后续需重点关注${risks.join("、")}等情况。`;
+      } else {
+        riskReport += `当前暂未发现重大异常事项，后续保持常规投后跟踪。`;
+      }
+
+      const missingReport = missingItems.length > 0
+        ? `待补充资料包括：${missingItems.join("、")}。`
+        : `当前核心字段已基本完整，暂无明显待补充资料。`;
+
+      const suggestionReport = suggestions.length > 0
+        ? `后续建议：${suggestions.join("；")}。`
+        : `后续建议保持常规投后跟踪，持续关注项目经营表现、估值变化及退出安排。`;
+
+      latestPlainReport =
+`一、项目基本情况
+${baseInfoReport}
+
+二、财务情况
+${financeReport}
+
+三、我司投资收益分析
+${investmentReport}
+
+四、本期变化及重大事项
+${changeReport}
+
+五、风险情况及退出进展
+${riskReport}
+
+六、待补充资料及后续关注
+${missingReport}
+${suggestionReport}`;
+
+      const financeTable = buildFinanceTable(revenue2024, revenue2025, revenueQ1, profit2024, profit2025, profitQ1);
+      const investmentTable = buildInvestmentTable(investmentCost, distributedAmount, remainingValue, dpi, tvpi, valuationChange);
+      const statusTable = buildStatusTable(riskLevel, exitProgress, periodChange, majorEvent, missingItems);
+
+      document.getElementById("result").innerHTML = `
+        <h3>1. 项目状态判断</h3>
+        <p>${createTags(projectStatus, "neutral")}</p>
+
+        <h3>2. 本期重点识别</h3>
+        <p>${createTags(highlights, "good")}</p>
+
+        <h3>3. 异常与风险提示</h3>
+        <p>${createTags(risks, "danger")}</p>
+
+        <h3>4. 待补充资料清单</h3>
+        <p>${createTags(missingItems, "warn")}</p>
+
+        <h3>5. 后续关注建议</h3>
+        <p>${createTags(suggestions, "neutral")}</p>
+
+        <h3>6. 财务情况表</h3>
+        ${financeTable}
+
+        <h3>7. 我司投资收益情况表</h3>
+        ${investmentTable}
+
+        <h3>8. 投后状态跟踪表</h3>
+        ${statusTable}
+
+        <h3>9. 投后复盘文字初稿</h3>
+        <div class="summary-card"><strong>项目基本情况：</strong>${baseInfoReport}</div>
+        <div class="summary-card"><strong>财务情况：</strong>${financeReport}</div>
+        <div class="summary-card"><strong>我司投资收益分析：</strong>${investmentReport}</div>
+        <div class="summary-card"><strong>本期变化及重大事项：</strong>${changeReport}</div>
+        <div class="summary-card"><strong>风险情况及退出进展：</strong>${riskReport}</div>
+        <div class="summary-card"><strong>待补充资料及后续关注：</strong>${missingReport} ${suggestionReport}</div>
+
+        <h3>10. 可复制报告文本</h3>
+        <div id="plainReport" class="report-text">${latestPlainReport}</div>
+        <button class="btn-copy" onclick="copyReport()">复制投后复盘文字</button>
+        <div id="copyStatus" class="copy-status">已复制到剪贴板。</div>
+      `;
+    }
+
+    function copyReport() {
+      if (!latestPlainReport) {
+        alert("请先生成投后复盘分析。");
+        return;
+      }
+
+      navigator.clipboard.writeText(latestPlainReport).then(() => {
+        const status = document.getElementById("copyStatus");
+        status.style.display = "block";
+        setTimeout(() => {
+          status.style.display = "none";
+        }, 2000);
+      }).catch(() => {
+        alert("复制失败，请手动选中文本复制。");
+      });
+    }
+  </script>
+</body>
+</html>
